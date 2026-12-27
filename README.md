@@ -22,10 +22,15 @@ Open http://localhost:5000. Run the tests with `.venv/bin/python -m pytest`.
 
 ```bash
 aws login      # when your session has expired
-./deploy.sh
+./deploy.sh          # demo URL
+./deploy.sh --prod   # https://maximgoodman.com
 ```
 
-This prints the app's AWS URL. It uses your AWS CLI default region unless you set `AWS_REGION`.
+Without `--prod`, the live site is not touched. Demo and prod are separate stacks (`maximgoodman-site` and `maximgoodman-site-prod`). The script prints the stack's AWS URL. It uses your AWS CLI default region unless you set `AWS_REGION`.
+
+## Domain
+
+`maximgoodman.com` is served by CloudFront distribution `E1MIKLRF2PJOPV`, which is managed by hand, not by `template.yaml`. Its origin is the prod stack's API over HTTPS, with no default root object, the `CachingDisabled` cache policy and the `AllViewerExceptHostHeader` origin request policy. If the prod stack is ever deleted and recreated, its API URL changes and the origin must be updated.
 
 ## Where things go
 
