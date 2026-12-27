@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: maximgoodman.com - Flask on Lambda behind an HTTP API
+
+Parameters:
+  DeployedOn:
+    Type: String
+
+Resources:
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # Caps how much traffic (and cost) a flood of requests can generate.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 20
+        ThrottlingBurstLimit: 40
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 30
+
+  Web:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/
+      Handler: app.lambda_handler.handler
+      Runtime: python3.13
+      Architectures: [x86_64]
+      MemorySize: 512
+      Timeout: 15
+      LoggingConfig:
+        LogGroup: !Ref Logs
+      Environment:
+        Variables:
+          DEPLOYED_ON: !Ref DeployedOn
+      Events:
+        AllRequests:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+
+Outputs:
+  Url:
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/
