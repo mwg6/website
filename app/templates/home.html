@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Max Goodman</h1>
+<p>Work in progress.</p>
+<p>Please contact me at <a href="mailto:maximgoodman@gmail.com">maximgoodman@gmail.com</a></p>
+{% if resume %}<p><a href="{{ url_for('static', filename=resume) }}" download>Resume</a></p>{% endif %}
+{% endblock %}

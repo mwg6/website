@@ -1,1 +1,7 @@
-.vscode/ venv/
+.venv/
+venv/
+build/
+packaged.yaml
+__pycache__/
+.pytest_cache/
+.vscode/
